@@ -1,0 +1,79 @@
+#weekly,#assembly{background:white;color:#302443;border:1px solid #ddd5eb;border-radius:18px;line-height:1.5;overflow-wrap:anywhere}
+#weekly{margin-bottom:20px;overflow:hidden}
+#weekly header{background:#362452;color:white;padding:18px 20px}
+#weekly h1{font:30px Georgia;margin:3px 0 12px;color:white}
+#weekly header small{letter-spacing:.13em;color:#ece4ff}
+.wbody{padding:12px 16px}
+:is(#weekly,#assembly) :is(select,button,textarea){font:inherit;border:1px solid #dfd8ed;background:#fff;color:#392659;border-radius:10px;padding:10px;min-width:0}
+:is(#weekly,#assembly) button{font:600 14px system-ui;background:#f4f0fc;border-color:transparent;cursor:pointer;min-height:42px}
+:is(#weekly,#assembly) button:disabled{opacity:.48;cursor:default}
+:is(#weekly,#assembly) select{font-size:16px;width:100%;text-overflow:ellipsis}
+#weekly .subject{width:100%;display:flex;justify-content:space-between;align-items:center;gap:4px;text-align:left;margin:3px 0;background:#fff}
+#weekly .subject small{font:500 12px system-ui;white-space:nowrap;color:#6b617c}
+#weekly .subject[aria-pressed=true]{background:#efe9fb;color:#4a317e;border-color:#d8c9f3}
+.wbar,#weekly footer{display:flex;align-items:center;gap:6px;margin:10px 0}
+.wbar>*{flex:1}
+.wbar select{flex:6}
+:is(#weekly,#assembly) .wbar button[aria-pressed=true],#weekly #meet{background:#5c408c;color:white}
+#weekly #meet{flex:3}
+#weekly #cards{border-block:1px solid #e5deef;padding:6px 0 14px}
+:is(#weekly,#assembly) .star{font-size:21px;padding:5px;flex:0 0 43px}
+:is(#weekly,#assembly) .star[aria-pressed=true]{color:#734400!important;background:#ffedb6!important}
+:is(#weekly,#assembly) h2{font:23px/1.22 Georgia;color:#342456;margin:17px 0 10px}
+:is(#weekly,#assembly) .quote{margin:6px 0 12px;line-height:1.7}
+:is(#weekly,#assembly) mark{color:#272139;border-radius:3px;padding:2px 0}
+#weekly label{display:block;font-size:14px;font-weight:600;color:#533b7b;margin:10px 0}
+#weekly textarea{display:block;width:100%;font:16px/1.5 system-ui;field-sizing:content;min-height:150px;margin-top:4px;color:#261e32}
+#weekly a{display:inline-block;color:#553780;margin-right:12px;font-size:15px;text-decoration:underline}
+#weekly footer button{flex:1;font-size:13px}
+#assembly{width:min(700px,100%);max-width:100%;max-height:100dvh;margin:auto;padding:14px 20px 30px;font-size:19px;overscroll-behavior:contain}
+#assembly::backdrop{background:#221635e6}
+#assembly .wbar:first-child{position:sticky;top:-14px;background:white;padding:9px 0;margin:0}
+#assembly h2{font-size:26px}
+#assembly .spoken{font-size:23px;line-height:1.5;border-top:1px solid #dfd8ed;padding-top:15px;white-space:pre-wrap}
+#handbook,#weekly{scroll-margin-top:80px}
+body:has(#assembly[open]){overflow:hidden}
+#cards{scroll-margin-top:84px}
+#weekly #audit{margin-top:8px;background:#edf5f1;border-radius:12px;padding:0 12px;color:#244b40}
+#weekly #audit>div{padding-bottom:12px}
+#weekly #audit strong{display:block;margin-top:12px}
+#weekly #audit button{margin:4px 0;white-space:normal;overflow-wrap:anywhere}
+:is(#weekly,#assembly) summary{font:600 15px/1.5 system-ui;cursor:pointer;padding:13px 0;color:#533982}
+#weekly #audit summary{color:#245646}
+#weekly .extras details,#weekly .thought,#assembly .thought{border-top:1px solid #e7e1ed;margin-top:7px}
+#weekly :is(.extras,#audit) input{width:19px;height:19px;accent-color:#583984;vertical-align:middle}
+#weekly :is(.extras,#audit) label{cursor:pointer;padding:6px 0}
+.familyGrid,.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px}
+.familyGrid section,.pair>div{border-radius:12px;padding:14px;background:#f6f3fb;display:flex;flex-direction:column;align-items:flex-start}
+.familyGrid section:first-child,.pair>div:first-child{background:#edf5f1}
+#weekly .familyGrid button{margin-top:auto;background:white;border:1px solid #d8cce8}
+#weekly .familyGrid button[aria-pressed=true]{background:#50387d;color:white}
+#weekly .proposal button{margin:10px 6px 0 0}
+:is(#weekly,#assembly) .thought p{border-left:3px solid #8662b4;padding:0 12px;margin:3px 0 16px;line-height:1.55}
+#weekly :is(.extras,#audit) p{font-size:15px;line-height:1.5;white-space:pre-wrap;margin:7px 0 12px}
+#places{border-bottom:1px solid #e0dae9;padding-bottom:5px}
+#places p{font-size:14px;color:#514961;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#places input{width:100%;font:16px system-ui;padding:10px 4px;border:1px solid #ddd5eb;border-radius:10px;min-width:0}
+#places h3{font:22px Georgia;margin:18px 0 8px}
+#places .placeRow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:10px 0;border-bottom:1px solid #e7e1ed}
+#places .placeRow strong{font-size:13px;color:#706779;white-space:nowrap;flex-shrink:0}
+#places .localChooser{display:block;position:relative;background:#573982;color:white;padding:12px;text-align:center;border-radius:10px;cursor:pointer}
+#places .localChooser input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+#places .localChooser:focus-within{outline:2px solid #573982;outline-offset:3px}
+#places .placeRow .yes{color:#156347}
+#places .placeRow .missing{color:#933f1b}
+#places #verseFind{display:grid;grid-template-columns:1.8fr 1fr 1fr;gap:7px}
+#places #verseFind label{min-width:0}
+#places #verseFind button{grid-column:1/-1}
+#places button{margin:4px 5px 4px 0}
+#places .pair>div{min-width:0;overflow-wrap:anywhere}
+#places details{max-width:100%}
+#practice{border-bottom:1px solid #e6e0ec;padding:0 0 6px}
+#practice h3{margin:4px 0 10px;font:23px Georgia}
+#practice .clock{display:flex;align-items:center;justify-content:space-between;background:#edf5f1;border-radius:12px;padding:13px;margin-top:12px;font-size:14px}
+#clock{font:600 32px system-ui;font-variant-numeric:tabular-nums}
+#practice #watch{background:#533981;color:white}
+#readOut{font-size:22px;white-space:pre-wrap;line-height:1.7}
+.cues input{width:100%;font:16px system-ui;border:1px solid #d7d1e0;border-radius:10px;padding:10px;margin-bottom:9px}
+#assembly .cues p{font-size:25px}
+#onlineWeek:not(:empty){padding:12px;font-size:14px}

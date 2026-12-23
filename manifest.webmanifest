@@ -1,0 +1,10 @@
+{
+  "name":"Studio Personale",
+  "short_name":"Studio",
+  "description":"Privater Studien- und Vorbereitungsassistent",
+  "start_url":"./index.html",
+  "display":"standalone",
+  "background_color":"#f8f6fa",
+  "theme_color":"#6750a4",
+  "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

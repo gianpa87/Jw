@@ -1,0 +1,41 @@
+#desk{border:1px solid #dad4e6;background:white;border-radius:18px;margin-bottom:18px;overflow:hidden;line-height:1.5;color:#302740}
+#desk .intro{background:#342456;color:#fff;padding:20px}
+#desk .intro h2{font:28px Georgia;margin:4px 0 14px;color:white}
+#desk .intro small{letter-spacing:.09em;color:#e6d8fd}
+#desk .intro select{background:#fff;color:#342456;font-size:16px;width:100%;padding:11px;border-radius:10px}
+#desk .flow{padding:14px}
+#desk .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#desk button,#desk .load{cursor:pointer;border:0;border-radius:10px;background:#eee9fa;color:#473464;font:600 14px system-ui;padding:12px;margin:0}
+#desk .go{background:#5e408e;color:white}
+#desk progress{width:100%;accent-color:#684491;height:9px}
+#desk summary{cursor:pointer;padding:14px 0;color:#4f3975;font-size:16px;font-weight:650}
+#desk details{border-top:1px solid #eee8f5;margin-top:8px;overflow-wrap:anywhere}
+#desk p,#master .helper{font-size:14px;color:#655a78;line-height:1.5;margin:8px 0}
+#desk input:not([type=checkbox]),#desk textarea,#desk select,#master .stage select,#master .stage textarea{width:100%;min-width:0;font:16px system-ui;border:1px solid #d9d2e5;padding:10px;border-radius:10px;background:white}
+#desk textarea{min-height:90px}
+#desk label,#master .stage label{font-size:14px;font-weight:600;display:block;margin:12px 0}
+#master .stage{padding:0 14px 12px}
+#master .stage textarea{margin:4px 0;min-height:82px}
+#master .stage blockquote,#desk .target{margin:8px 0;padding:12px;background:#f1f7f5;border-left:3px solid #548478;white-space:pre-wrap}
+#master .stage blockquote:empty{display:none}
+#master details,#desk details{scroll-margin-top:86px}
+#desk .light{display:block;color:#634a8e;font-size:14px;margin-bottom:10px}
+#master summary[data-done=yes]{color:#286452}
+#desk .load{position:relative;overflow:hidden}
+#desk .load input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#kidlist label{display:block;color:#49346c;font-weight:650;margin:14px 0}
+#kidlist textarea{display:block;width:100%;box-sizing:border-box;background:#f7f5fc;color:#302740;border:1px solid #ded6ed;border-radius:10px;padding:10px;margin-top:4px;font:400 16px/1.45 system-ui;min-height:116px;field-sizing:content}
+#desk #profiles button{flex:1;line-height:1.5;padding:10px 4px}
+#desk #profiles button[aria-pressed=true]{background:#573787;color:white}
+#desk #handbook{margin:0;padding:0 16px;background:#f7f5fc;border:0}
+#desk #handbook>summary{font-size:17px}
+#handbook section{padding:14px 0}
+#handbook h3{font:24px Georgia;color:#342456;margin:12px 0}
+#handbook a{color:#553580;text-decoration:underline}
+#handbook .line button{flex:1;padding:10px 4px}
+#handbook button[aria-pressed=true]{background:#563884;color:white}
+#handbook article{border-left:3px solid #598574;padding:8px 12px;background:#e8f3ef;margin:12px 0}
+#desk #handbook details summary{font-size:15px;line-height:1.45}
+#handbook textarea{box-sizing:border-box;margin:6px 0 12px;field-sizing:content}
+#myWords label{display:block;font-weight:650;color:#513975;margin:16px 0}
+#desk #myWords textarea{display:block;margin-top:6px;field-sizing:content;min-height:154px;line-height:1.45;box-sizing:border-box}

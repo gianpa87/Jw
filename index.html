@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#6750a4">
+  <meta name="description" content="Privater Studien- und Vorbereitungsassistent für JW Library">
+  <title>Studio Personale</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="iconbtn mobile-only" id="menuBtn" aria-label="Menü öffnen">☰</button>
+    <div class="brand"><span class="brandmark">SP</span><div><strong>Studio Personale</strong><small>Vorbereiten · Markieren · Wiederholen</small></div></div>
+    <div class="save-state" id="saveState">Vorschau</div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <nav>
+        <button class="nav active" data-view="dashboard">⌂ <span>Übersicht</span></button>
+        <button class="nav" data-view="study">✦ <span>Studium</span></button>
+        <button class="nav" data-view="notes">▤ <span>Notizen</span></button>
+        <button class="nav" data-view="tags">🏷 <span>Tags</span></button>
+        <button class="nav" data-view="review">↻ <span>Wiederholen</span></button>
+        <button class="nav" data-view="transfer">⇄ <span>JW Library</span></button>
+        <button class="nav" data-view="settings">⚙ <span>Daten & Backup</span></button>
+      </nav>
+      <div class="source-rule"><b>Verbindliche Quellen</b><span>Nur Bibel, jw.org und wol.jw.org</span></div>
+    </aside>
+
+    <main>
+      <section class="view active" id="dashboard">
+        <div class="panel" id="weeks" style="margin-bottom:16px"></div>
+        <script>
+        function weeks(){
+          const box=document.querySelector('#weeks'); box.replaceChildren();
+          const [y,m,d]=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date()).split('-').map(Number);
+          const day=86400000,now=Date.UTC(y,m-1,d),mon=now-(new Date(now).getUTCDay()+6)%7*day;
+          const fmt=t=>new Date(t).toLocaleDateString('de-DE',{timeZone:'UTC',month:'2-digit',day:'2-digit'});
+          for(const i of [0,1,(Date.UTC(2026,11,21)-mon)/(7*day)].filter((v,j,a)=>a.indexOf(v)===j)){
+            const start=mon+i*7*day,thu=start+3*day,year=new Date(thu).getUTCFullYear(),week=1+Math.floor((thu-Date.UTC(year,0,1))/(7*day));
+            const a=document.createElement('a');
+            a.href='https://wol.jw.org/de/wol/meetings/r10/lp-x/'+year+'/'+week;
+            a.target='_blank';a.rel='noopener noreferrer';a.style='display:block;padding:12px 0;color:#55408c;font-weight:600';
+            a.textContent=(i?'Nächste Woche':'Diese Woche')+' · '+fmt(start)+' bis '+fmt(start+6*day)+' ↗';
+            const entry={
+              '2026/52':[22,'Jonathan','Einleitung zu Teil 2 · Zeitleiste · Kapitel 22','Was kostete Jonathan seine Treue?','Als Saul gegen David vorging, schwieg Jonathan nicht. Er erinnerte seinen Vater an das Gute, das David getan hatte. So verteidigte er seinen Freund, ohne seinen Vater herabzusetzen.','1. Samuel 19:4–6','An Jonathan beeindruckt mich, dass er gute Gründe nannte, statt Saul einfach zu widersprechen. Wenn jemand schlecht über einen anderen redet, kann ich ruhig etwas Konkretes zu dessen Gunsten sagen.','Warum war David für ihn kein Rivale?','Jonathan akzeptierte, dass David König werden sollte. Er half ihm sogar, wieder auf Jehova zu vertrauen.','1. Samuel 23:16–18','Ich kann mich für einen Freund freuen, auch wenn er etwas bekommt, das ich selbst gern gehabt hätte.','Ich kann für meinen Freund sprechen, auch wenn das Mut kostet.'],
+              '2026/53':[23,'David','Kapitel 23','Woher nahm David seinen Mut?','David erinnerte sich daran, wie Jehova ihm beim Schutz seiner Schafe geholfen hatte. Diese Erfahrung gab ihm Vertrauen, als er Goliath gegenüberstand.','1. Samuel 17:34–37','Wenn ich vor einer schweren Aufgabe stehe, möchte ich mir zuerst eine Situation in Erinnerung rufen, in der Jehova mir schon geholfen hat.','Warum verzichtete David auf Sauls Rüstung?','David hatte mit dieser Ausrüstung keine Übung. Er wählte seine vertraute Schleuder und machte deutlich, auf wen er sich verließ.','1. Samuel 17:38–45','Ich muss nicht die Fähigkeiten eines anderen nachahmen. Ich kann das einsetzen, was ich schon gelernt habe, und Jehova um Hilfe bitten.','David wusste: Jehova hat mir schon geholfen und kann mir wieder helfen.']
+            }[year+'/'+week];
+            if(entry){
+              const [n,name,scope,q,r,v,c,q2,r2,v2,c2,k]=entry;
+              const section=document.createElement('section');
+              section.style='padding:16px 0;border-bottom:1px solid #ded7eb;line-height:1.5;overflow-wrap:anywhere';
+              section.innerHTML='<small>'+a.textContent.slice(0,-2)+'</small><h2 style="margin:6px 0">'+name+' · Kapitel '+n+'</h2><div>'+scope+'</div><details style="margin:14px 0"><summary style="cursor:pointer;background:#6750a4;color:white;border-radius:12px;padding:12px;font-weight:600">Vorbereitung anzeigen</summary><p>Eigene Studienhilfe · Kurzfassung</p>'+[[q,r,v,c],[q2,r2,v2,c2]].map(([question,answer,verse,comment])=>'<h3>'+question+'</h3><p>'+answer+'</p><b style="color:#55408c">'+verse+'</b><p><strong>Mein Kommentar:</strong> '+comment+'</p>').join('')+'<p><strong>Kinderantwort:</strong> '+k+'</p><a target="_blank" rel="noopener" href="https://wol.jw.org/de/wol/d/r10/lp-x/11020259'+n+'">Kapitel '+n+' im Original lesen ↗</a></details>';
+              const detail=section.querySelector('details');
+              const edit=document.createElement('button');
+              edit.className='primary';edit.textContent='Markierungen und Notizen bearbeiten';
+              edit.style='margin:12px 0;width:100%';
+              detail.querySelector('summary').after(edit);
+              if(n===22){
+                const part=document.createElement('div');
+                part.innerHTML='<h3>Kapitel 22 · 11 Antwortfelder</h3><p>Eigene Vorschläge zum Kopieren. Änderungen gelten nur in dieser Ansicht und sind nicht im Export enthalten.</p>';
+                const groups=[
+                ['Tauch tiefer ein',[
+                ['1 · Philister','Die Philister lebten an der Küste südwestlich von Israel. Zur Zeit Sauls waren sie militärisch überlegen und erschwerten den Israeliten sogar den Zugang zu Waffen (1. Samuel 13:19–22).'],
+                ['2 · Das Pim','Ein Pim war ein Gewichtsmaß. Gefundene Gewichtssteine mit dieser Aufschrift helfen zu verstehen, wie viel die Philister für das Schärfen der Werkzeuge verlangten. Das passt zu dem historischen Detail in 1. Samuel 13:21.'],
+                ['3 · Pass bei Michmas','Die steilen Felswände machten den Aufstieg so schwierig, dass Jonathan Hände und Füße brauchte. Sein Vertrauen auf Jehova und die Unterstützung seines Waffenträgers halfen ihm (1. Samuel 14:6–13).'],
+                ['4 · Davids Versprechen','David ließ nach Angehörigen Jonathans suchen. Er gab Mephiboscheth den Landbesitz Sauls zurück, ließ ihn von Ziba und dessen Haus bewirtschaften und gab ihm dauerhaft einen Platz an seiner Tafel (2. Samuel 9:1–13).']]],
+                ['Lerne aus dem Bericht',[
+                ['Loyalitätskonflikt','Wenn ein Angehöriger möchte, dass ich für ihn lüge, kann ich ihm freundlich erklären, warum ich ehrlich bleiben möchte, und ihm helfen, die Sache richtigzustellen.'],
+                ['Freundschaft','Jonathan konnte David die Flucht vor Saul nicht ersparen. Aber er ist zu ihm hingegangen und hat sein Vertrauen auf Jehova gestärkt. Manchmal weiß ich auch nicht, wie ich einem Bruder helfen soll. Dann tut ihm vielleicht schon gut, dass ich einfach mal bei ihm vorbeischaue und zuhöre (1. Samuel 23:16).'],
+                ['Demut','Gerade von Jonathan muss es David viel bedeutet haben zu hören: Du wirst König sein. Wenn ein Bruder eine Aufgabe bekommt, die ich selbst gern übernommen hätte, möchte ich ihm von Herzen sagen können: Du kannst auf mich zählen (1. Samuel 23:17).'],
+                ['Loyalität','Jonathan widersprach seinem Vater respektvoll, als David Unrecht geschah. Auch ich möchte nicht schweigen, wenn jemand unfair behandelt wird (1. Samuel 19:4–6).']]],
+                ['Denk über das große Ganze nach',[
+                ['Was ich über Jehova lerne','Jehova braucht keine zahlenmäßige Überlegenheit, um zu helfen. Das beruhigt mich, wenn ich mich mit einer schwierigen Aufgabe allein fühle (1. Samuel 14:6).'],
+                ['Jehovas Vorhaben','Jonathan unterstützte David, den Jehova als König ausgewählt hatte, statt selbst um den Thron zu kämpfen. Aus Davids Linie kam später Jesus, der versprochene König (1. Samuel 23:17; Lukas 1:32, 33).'],
+                ['Meine Frage an Jonathan','Als du David im Wald Mut gemacht hast, hast du selbst auch Ermunterung gebraucht? Was hat dir damals geholfen, dich über seine Zukunft als König zu freuen?']]]];
+                for(const [title,rows] of groups){
+                  const group=document.createElement('details');
+                  group.style='padding:14px 0;border-bottom:1px solid #ddd';
+                  group.innerHTML='<summary style="cursor:pointer;font-weight:700;color:#55408c">'+title+' ('+rows.length+')</summary>';
+                  for(const [label,value] of rows){
+                    const field=document.createElement('label');field.textContent=label;
+                    const input=document.createElement('textarea');input.value=value;input.style='width:100%;height:13em;font-size:16px;line-height:1.45';
+                    field.append(input);group.append(field);
+                  }
+                  part.append(group);
+                }
+                edit.before(part);
+              }
+              const phrases=n===22?['verteidigte er seinen Freund','ruhig etwas Konkretes zu dessen Gunsten sagen','auf Jehova zu vertrauen','mich für einen Freund freuen']:['wie Jehova ihm beim Schutz seiner Schafe geholfen hatte','gab ihm Vertrauen','das einsetzen, was ich schon gelernt habe','Jehova um Hilfe bitten'];
+              const tones=n===22?[4,5,2,5]:[4,2,5,1];
+              const source=[q,r,v,c,q2,r2,v2,c2,'Kinderantwort: '+k].join('\n\n');
+              const prepare=()=>phrases.map((text,j)=>{const start=source.indexOf(text);const color=BRAVE_COLORS[tones[j]];return {...color,id:j+1,color:color.id,start,end:start+text.length,text}});
+              section.decorate=()=>{
+                for(const h of prepare())for(const el of detail.querySelectorAll('p'))if(el.textContent.includes(h.text))el.innerHTML=el.innerHTML.replace(h.text,'<mark style="background:'+h.hex+'" title="'+h.meaning+'">'+h.text+'</mark>');
+              };
+              if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',section.decorate,{once:true});else section.decorate();
+              edit.onclick=()=>{
+                const id='week-'+year+'-'+week;
+                if(p.id!==id){
+                  if(p.title||p.source||p.mainThought||p.comment1||p.deNote||p.itNote||p.application||p.comment2||p.memorySentence||p.reviewQuestion||p.tags.length)saveProject();
+                  p=structuredClone(state.projects.find(x=>x.id===id)||{...emptyProject(),id,title:name+' · Kapitel '+n,type:'Geh mutig deinen Weg mit Gott',source,link:detail.querySelector('a').href,highlights:prepare(),mainThought:r,application:c,memorySentence:k,comment1:c,comment2:v2+' – '+c2,reviewQuestion:q,deTitle:name,deNote:r+'\n'+r2});
+                  saveProject();fillForm();
+                }
+                showView('study');document.querySelector('#highlightPreview').scrollIntoView({block:'center'});
+              };
+              a.textContent='Wochenprogramm auf JW.org ↗';
+              section.append(a);box.append(section);if(i!==0&&i!==1)section.hidden=true;
+            }else box.append(a);
+          }
+          box.insertAdjacentHTML('afterbegin','<p class="eyebrow">ZUSAMMENKÜNFTE · JW ONLINE-BIBLIOTHEK</p>');
+        }
+        weeks();
+        </script>
+        <div class="hero">
+          <div><p class="eyebrow">MEIN STUDIENBEREICH</p><h1>Was möchtest du vorbereiten?</h1><p>Vor dem Neuladen eine Sicherung exportieren.</p></div>
+          <button class="primary" data-go="study">Neue Vorbereitung</button>
+        </div>
+        <div class="quick-grid">
+          <button class="quick" data-type="Leben und Dienst"><span>📅</span><b>Leben und Dienst</b><small>Wochenprogramm vorbereiten</small></button>
+          <button class="quick" data-type="Wachtturm-Studium"><span>📖</span><b>Wachtturm</b><small>Absätze und Kommentare</small></button>
+          <button class="quick" data-type="Versammlungsbibelstudium"><span>👥</span><b>Bibelstudium</b><small>Kapitel strukturiert untersuchen</small></button>
+          <button class="quick" data-type="Persönliches Bibelstudium"><span>🔍</span><b>Persönliches Studium</b><small>Bibeltexte und Themen</small></button>
+          <button class="quick" data-type="Geh mutig deinen Weg mit Gott"><span>🦁</span><b>Mutig-Buch</b><small>Eigenes Farbsystem</small></button>
+          <button class="quick" data-go="review"><span>🔄</span><b>Wiederholen</b><small>Merksätze und offene Punkte</small></button>
+        </div>
+        <div class="stats">
+          <div><b id="statProjects">0</b><span>Vorbereitungen</span></div>
+          <div><b id="statHighlights">0</b><span>Markierungen</span></div>
+          <div><b id="statTasks">0</b><span>Offene Schritte</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><p class="eyebrow">AKTUELLE ARBEIT</p><h2>Gespeicherte Vorbereitungen</h2></div><button class="ghost" id="newProject">＋ Neu</button></div>
+          <div id="projectList" class="project-list empty">Noch keine Vorbereitung angelegt.</div>
+        </div>
+      </section>
+
+      <section class="view" id="study">
+        <div class="section-title"><div><p class="eyebrow">SCHRITT FÜR SCHRITT</p><h1>Studium vorbereiten</h1></div><button class="primary" id="saveProject">Speichern</button></div>
+        <div class="panel form-grid">
+          <label>Titel der Vorbereitung<input id="projectTitle" placeholder="z. B. Wachtturm – Artikel 24"></label>
+          <label>Arbeitsbereich<select id="studyType"><option>Leben und Dienst</option><option>Wachtturm-Studium</option><option>Versammlungsbibelstudium</option><option>Persönliches Bibelstudium</option><option>Geh mutig deinen Weg mit Gott</option><option>Familienanbetung</option><option>Predigtdienstvorbereitung</option></select></label>
+          <label>Lernstufe<select id="level"><option value="1">Stufe 1 – Verstehen</option><option value="2">Stufe 2 – Analysieren</option><option value="3">Stufe 3 – Anwenden</option><option value="4">Stufe 4 – Lehren und Weitergeben</option></select></label>
+          <label>Offizieller Link<input id="officialLink" type="url" placeholder="https://www.jw.org/… oder https://wol.jw.org/…"></label>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><p class="eyebrow">PUBLIKATIONSTEXT</p><h2>Text einfügen und markieren</h2></div><button class="ghost" id="openLink">Offiziellen Link öffnen ↗</button></div>
+          <div class="notice">Vorschau: Eingaben gehen beim Neuladen verloren.</div>
+          <textarea id="sourceText" class="source-editor" placeholder="Text oder ausgewählte Absätze aus deiner Publikation hier einfügen …"></textarea>
+          <div class="selection-tools">
+            <span>Text im Feld auswählen, dann Farbe wählen:</span>
+            <div id="colorButtons" class="colors"></div>
+          </div>
+          <div class="preview-wrap"><h3>Markierungsvorschau</h3><div id="highlightPreview" class="highlight-preview">Noch kein Text eingefügt.</div></div>
+          <div id="highlightList" class="highlight-list"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel"><p class="eyebrow">🟦 ANALYSE</p><label>Hauptgedanke<textarea id="mainThought" placeholder="Kurzer, einprägsamer Kernsatz"></textarea></label><label>Persönliche Anwendung<textarea id="application" placeholder="Was möchte ich konkret tun?"></textarea></label><label>Merksatz<textarea id="memorySentence" placeholder="Gedanke zum späteren Wiederholen"></textarea></label></div>
+          <div class="panel"><p class="eyebrow">💗 KOMMENTARE</p><label>Variante 1 – persönlich<textarea id="comment1" placeholder="Natürlich, etwa 20–30 Sekunden"></textarea></label><label>Variante 2 – Bibeltextbezug<textarea id="comment2" placeholder="Kernvers und passende Begründung"></textarea></label><label>Wiederholungsfrage<textarea id="reviewQuestion" placeholder="Was möchte ich ohne Nachsehen erklären können?"></textarea></label></div>
+        </div>
+
+        <div class="panel"><div class="panel-head"><div><p class="eyebrow">☑ CHECKBOXES</p><h2>Konkrete Schritte</h2></div><button class="ghost" id="addTask">＋ Schritt</button></div><div id="taskList"></div></div>
+      </section>
+
+      <section class="view" id="notes">
+        <div class="section-title"><div><p class="eyebrow">COPY-PASTE</p><h1>JW-Library-Notizen</h1></div></div>
+        <div class="two-col">
+          <div class="panel note-card"><h2>🇩🇪 Deutsch</h2><label>Titel<div class="copyrow"><input id="deTitle" placeholder="Bibeltext – Hauptthema"><button class="copy" data-copy="deTitle">Kopieren</button></div></label><label>Notiztext<textarea id="deNote" class="tall" placeholder="Kernaussage, Analyse und persönliche Anwendung …"></textarea><button class="copy wide" data-copy="deNote">Notiz kopieren</button></label></div>
+          <div class="panel note-card"><h2>🇮🇹 Italiano</h2><label>Titolo<div class="copyrow"><input id="itTitle" placeholder="Testo biblico – tema principale"><button class="copy" data-copy="itTitle">Copia</button></div></label><label>Testo della nota<textarea id="itNote" class="tall" placeholder="Pensiero centrale, analisi e applicazione …"></textarea><button class="copy wide" data-copy="itNote">Copia la nota</button></label></div>
+        </div>
+        <div class="panel"><div class="panel-head"><div><p class="eyebrow">KOMPAKTAUSGABE</p><h2>Gesamte Vorbereitung</h2></div><button class="primary" id="copyAll">Alles kopieren</button></div><pre id="fullOutput" class="output"></pre></div>
+      </section>
+
+      <section class="view" id="tags">
+        <div class="section-title"><div><p class="eyebrow">BESTEHENDES INVENTAR</p><h1>Tags auswählen</h1><p>Maximal drei Tags je Vorbereitung. Schreibweise und Emoji bleiben unverändert.</p></div></div>
+        <div class="panel"><input id="tagSearch" class="search" placeholder="Tag suchen …"><div id="selectedTags" class="selected-tags"></div><div id="tagGrid" class="tag-grid"></div></div>
+      </section>
+
+      <section class="view" id="review">
+        <div class="section-title"><div><p class="eyebrow">BEWUSSTER ABSCHLUSS</p><h1>Ohne Nachsehen wiederholen</h1><p>Schließe den Artikel und erkläre den Hauptgedanken mit eigenen Worten.</p></div></div>
+        <div id="reviewCards" class="review-grid"></div>
+      </section>
+
+      <section class="view" id="transfer">
+        <div class="section-title"><div><p class="eyebrow">SICHERE ÜBERGABE</p><h1>In JW Library übernehmen</h1></div></div>
+        <div class="panel transfer-card">
+          <div class="transfer-step"><b>1</b><div><h3>Publikation öffnen</h3><p>Öffne den offiziellen Artikel in JW Library.</p></div></div>
+          <div class="transfer-step"><b>2</b><div><h3>Markierungen übertragen</h3><p>Kopiere die exakten Textstellen aus der Liste und verwende die angezeigte Farbe.</p><div id="transferHighlights"></div></div></div>
+          <div class="transfer-step"><b>3</b><div><h3>Notizen und Tags kopieren</h3><div class="button-row"><button class="copy" data-copy="deTitle">Deutschen Titel</button><button class="copy" data-copy="deNote">Deutsche Notiz</button><button class="copy" data-copy="itNote">Italienische Notiz</button><button class="copy" id="copyTags">Tags</button></div></div></div>
+          <div class="transfer-step"><b>4</b><div><h3>Neue Sicherung aus zwei Dateien</h3><p>Für 21.–27. Dezember 2026: Änderungen auswählen und als neue .jwlibrary-Kopie herunterladen. Die Originaldateien bleiben unverändert.</p><button id="gotoMerge">Sicherungen vergleichen</button></div></div>
+        </div>
+      </section>
+
+      <section class="view" id="settings">
+        <div class="section-title"><div><p class="eyebrow">LOKALE DATEN</p><h1>Sicherung und Wiederherstellung</h1></div></div>
+        <div class="panel settings-grid">
+          <div><h2>Wochen und Master-Aufbau</h2><p>Kommentare, Auswahl und persönlichen Fortschritt sichern und wieder laden.</p><button id="gotoSave">Fortschritt sichern / laden</button></div>
+          <div><h2>Einzelprojekte</h2><p>Exportiert die Projekte aus „Neue Vorbereitung“ als separate JSON-Datei.</p><button class="primary" id="exportData">Projekte exportieren</button></div>
+          <div><h2>Sicherung einlesen</h2><p>Importiert eine zuvor mit dieser App erstellte JSON-Sicherung.</p><label class="filebtn">Datei auswählen<input id="importData" type="file" accept="application/json"></label></div>
+          <div><h2>Einzelprojekte löschen</h2><p>Entfernt die Einzelprojekte dieser Sitzung. Die Wochenvorbereitung bleibt getrennt.</p><button class="danger" id="clearData">Einzelprojekte löschen</button></div>
+        </div>
+        <div class="panel legal"><h2>Wichtiger Hinweis</h2><p>Diese private App ist kein offizielles Produkt der Watch Tower Bible and Tract Society. Sie enthält keine Publikationen. Geistige Inhalte sollen ausschließlich aus der Bibel und den offiziellen Angeboten jw.org und wol.jw.org stammen.</p></div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+  <style>
+  #reader{background:#fff;border:1px solid #ddd6ec;border-radius:18px;overflow:hidden;margin-bottom:22px;min-width:0}
+  #reader .head{background:#362856;color:white;padding:20px}
+  #reader h1{font:34px Georgia;margin:6px 0;color:white}
+  #reader small{color:#e5dcfa;letter-spacing:1px}
+  #reader nav{display:flex;gap:4px;padding:10px;background:#f3effa}
+  #reader button{border:none;border-radius:9px;background:#eee9f7;color:#46346b;padding:10px;font-size:14px;font-weight:600}
+  #reader nav button{flex:1;padding:10px 3px}
+  #reader button.on{background:#61479a;color:white}
+  #reader .bar{display:flex;align-items:center;justify-content:space-between;padding:10px;font-size:14px}
+  #paper{overflow:auto;max-height:62vh;background:#fafafa}
+  #paper img{display:block;width:100%;max-width:none}
+  #answers{padding:14px}#answers textarea{display:block;margin:8px 0 16px;color:#28203c;background:#faf9ff}
+  #reader footer{padding:12px 15px;color:#625873;font-size:13px;line-height:1.5}
+  #reader [hidden]{display:none!important}
+  main,#dashboard,.shell>*{min-width:0}
+  </style>
+  <script>
+  const bank=document.querySelector('#weeks details details')?.parentElement;
+  if(bank){
+  const reader=document.createElement('article');reader.id='reader';
+  reader.innerHTML='<div class="head"><small>MUTIG-BUCH · KAPITEL 22</small><h1>Jonathan</h1>Seine Treue erforderte Mut</div><nav><button class="on">Original</button><button>Antworten</button><button>Notizen</button></nav><div id="pages"><div class="bar"><button id="backPage">Zurück</button><span id="num"></span><button id="zoomPage">2×</button><button id="nextPage">Weiter</button></div><div id="paper"><img alt="Markierte Buchseite"></div><footer>Hellblau: Vertrauen · Rosa: Fürsorge · Orange: Anwendung · Gelb: Hilfe<br>Die Markierungen im PDF sind fest. Zum Lesen auf 2× tippen und den Ausschnitt verschieben.</footer></div><div id="answers" hidden></div><div id="journal" hidden style="padding:16px"><label>Mein Kommentar<textarea rows="5"></textarea></label><label>Was nehme ich mit?<textarea rows="5"></textarea></label></div><footer><button id="keep">Antworten und Notizen sichern</button><p>Vor dem Neuladen als Textdatei speichern.</p></footer>';
+  document.querySelector('#dashboard').prepend(reader);
+  const ans=reader.querySelector('#answers');
+  bank.querySelector('p').textContent='Persönliche Vorschläge · direkt bearbeitbar';
+  bank.querySelector('details').open=true;
+  ans.append(bank);
+  const tabs=reader.querySelectorAll('nav button');
+  tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach((v,j)=>v.classList.toggle('on',i===j));['pages','answers','journal'].forEach((id,j)=>document.getElementById(id).hidden=i!==j)});
+  const page=reader.querySelector('img'),paper=page.parentElement;
+  let pos=0;
+  function flip(n){pos=n;page.src='page'+(n+1)+'.jpg';page.alt='Buchseite '+(106+n);document.getElementById('num').textContent='Seite '+(106+n);document.getElementById('backPage').disabled=!n;document.getElementById('nextPage').disabled=n===3;paper.scrollTo(0,0)}
+  document.getElementById('backPage').onclick=()=>flip(pos-1);
+  document.getElementById('nextPage').onclick=()=>flip(pos+1);
+  document.getElementById('zoomPage').onclick=e=>{const big=page.style.width==='200%';page.style.width=big?'100%':'200%';e.target.textContent=big?'2×':'1×'};
+  flip(0);
+  document.getElementById('keep').onclick=()=>{const link=document.createElement('a');link.download='Jonathan-22.txt';link.href=URL.createObjectURL(new Blob(['Jonathan · Kapitel 22\n\n'+Array.from(reader.querySelectorAll('textarea'),e=>e.parentElement.textContent+'\n'+e.value).join('\n\n')],{type:'text/plain;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)};
+  }
+  </script>
+<style>
+#master{margin:0 0 18px;border:1px solid #dcd3ed;border-radius:15px;background:white;overflow:hidden}
+#master summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;line-height:1.4;padding:14px;color:#392956;font-weight:600}
+#master summary::-webkit-details-marker{display:none}
+#master summary:after{content:'+';margin-left:auto;color:#694e9b;font-size:21px}
+#master[open]>summary:after,#master details[open]>summary:after{content:'−'}
+#master>summary{background:#f0ebfa}
+#master details{border-top:1px solid #eeeaf4}
+#master details[open]{background:#faf8ff}
+#master textarea{display:block;width:calc(100% - 28px);margin:0 14px 16px;line-height:1.5;font-size:16px;padding:12px;resize:vertical}
+#master .tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+#master button{padding:10px;border-radius:9px;background:#604392;color:white;border:none}
+#master p{padding:0 14px;font-size:14px;color:#60596d}
+#master select{font-size:16px;width:100%}
+</style>
+<script src="master.js"></script>
+<script>
+(()=>{
+const panel=document.createElement('details');panel.id='master';
+panel.innerHTML='<summary>📑 Inhaltsverzeichnis · Master-Aufbau (31)</summary><div class="tools"><select aria-label="Vorbereitung"><option>Jonathan · Kapitel 22</option><option>Arbeitsheft · Leben und Dienst</option><option>Wachtturm · Studium</option></select><button>Alle öffnen</button><button>Text sichern</button></div><p>Tippe auf einen Punkt, um die Notiz zu bearbeiten. Vor dem Neuladen als Text sichern.</p>';
+document.querySelector('#dashboard').prepend(panel);
+const sel=panel.querySelector('select'),[toggle,save]=panel.querySelectorAll('button');
+const groups=[masterBodies,Array(31).fill(''),Array(31).fill('')];
+const fields=masterNames.map((name,i)=>{
+ const d=document.createElement('details'),h=document.createElement('summary'),t=document.createElement('textarea');
+ h.textContent=name;t.setAttribute('aria-label',name);t.placeholder='Eigene Gedanken eintragen …';t.value=masterBodies[i];
+ t.oninput=()=>groups[sel.selectedIndex][i]=t.value;
+ d.ontoggle=()=>{if(d.open)t.style.height=Math.max(115,t.scrollHeight+6)+'px';toggle.textContent=fields.every(x=>x.d.open)?'Alle schließen':'Alle öffnen'};
+ d.append(h,t);panel.append(d);return {d,t};
+});
+sel.onchange=()=>{fields.forEach(({d,t},i)=>{d.open=false;t.style.height='auto';t.value=groups[sel.selectedIndex][i]});panel.querySelector('p').textContent=(sel.selectedIndex?'Leere Vorlage für eigene Notizen. ':'Vorbereitete Notizen zu Jonathan. ')+'Vor dem Neuladen als Text sichern.'};
+toggle.onclick=()=>{const open=fields.some(x=>!x.d.open);fields.forEach(x=>x.d.open=open)};
+save.onclick=()=>{const a=document.createElement('a');a.download='Master-'+['Jonathan','Arbeitsheft','Wachtturm'][sel.selectedIndex]+'.txt';a.href=URL.createObjectURL(new Blob([sel.value+'\n\n📑 INHALTSVERZEICHNIS (KOMPLETTER MASTER-AUFBAU)\n'+masterNames.join('\n')+'\n\n'+masterNames.map((name,i)=>name+'\n'+fields[i].t.value).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+})();
+</script>
+<link rel="stylesheet" href="study.css">
+<script src="compare.js"></script>
+<script src="study.js"></script>
+<script src="handbook.js"></script>
+<link rel="stylesheet" href="week.css">
+<script>window.studioApi='port/8746';if(window.studioApi.startsWith('__PORT_'))window.studioApi=['localhost','127.0.0.1'].includes(location.hostname)?'http://localhost:8746':'';</script>
+<script src="janwt.js"></script>
+<script src="janmwb.js"></script>
+<script src="extras.js"></script>
+<script src="prep.js"></script>
+<script src="week.js"></script>
+<script src="places.js"></script>
+<script src="practice.js"></script>
+<script src="progress.js"></script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  const DEFAULT_LINE_HEIGHT = 16;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  const PICK_CAPABILITIES = ["pick"];
+  const PICK_CHAIN_LENGTH = 4;
+  const PICK_MAX_TEXT_CHARS = 120;
+  const PICK_MAX_HTML_CHARS = 300;
+
+  function truncate(value, maxChars) {
+    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
+  }
+
+  function isPickableElement(element) {
+    return (
+      element instanceof Element &&
+      element !== document.documentElement &&
+      element !== document.body
+    );
+  }
+
+  function resolvePickTarget(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    return isPickableElement(element) ? element.closest("svg") || element : null;
+  }
+
+  function pickLabel(element) {
+    if (element.id) return element.localName + "#" + element.id;
+    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
+  }
+
+  // Only attributes that help find the element in source. data-* values and URL
+  // query strings or fragments can carry tokens.
+  const PICK_ATTRIBUTES = new Set([
+    "id",
+    "class",
+    "name",
+    "type",
+    "role",
+    "alt",
+    "aria-label",
+    "href",
+    "src",
+  ]);
+
+  function pickAttributeValue(attribute) {
+    return attribute.name === "href" || attribute.name === "src"
+      ? attribute.value.split(/[?#]/)[0]
+      : attribute.value;
+  }
+
+  function describePickElement(element) {
+    const chain = [];
+    for (
+      let current = element;
+      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
+      current = current.parentElement
+    ) {
+      chain.unshift(current);
+    }
+    const attributes = Array.from(element.attributes)
+      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
+      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
+      .join("");
+    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+    return {
+      chain: chain.map(pickLabel),
+      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
+      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
+    };
+  }
+
+  // Hover asks once per frame, and innerText on a large section forces layout,
+  // so only the rect is re-read while the pointer stays on the same element.
+  // Clicks ask for fresh details since the page may have changed the element.
+  let lastPick = null;
+
+  function describePickTarget(element, fresh) {
+    if (fresh || lastPick?.element !== element) {
+      lastPick = { element, details: describePickElement(element) };
+    }
+    const rect = element.getBoundingClientRect();
+    return {
+      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+      ...lastPick.details,
+    };
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      capabilities: PICK_CAPABILITIES,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_PICK") {
+      const element = resolvePickTarget(event.data.x, event.data.y);
+      postToTrustedTop({
+        type: "INLINE_EDIT_PICK_RESULT",
+        seq: event.data.seq,
+        target: element ? describePickTarget(element, event.data.fresh === true) : null,
+      });
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
+      const { deltaX, deltaY, deltaMode } = event.data;
+      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
+      const lineHeight =
+        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
+      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
+      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
+      // The selection overlay receives the wheel event instead of this iframe.
+      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
+      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>
